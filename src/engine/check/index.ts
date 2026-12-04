@@ -4,12 +4,16 @@ import path from 'node:path'
 import { loadBlogConfig, normalizeBasePath, type BlogConfig } from '../config.js'
 import { detectLang, parseFrontmatter, toEntryId } from '../content.js'
 import { PostFrontmatterSchema } from '../frontmatter.js'
-import { canShrinkSourceImage, MAX_IMAGE_WIDTH } from '../images.js'
+import { canShrinkSourceImage, imageAspectRatio, MAX_IMAGE_WIDTH } from '../images.js'
 import { HOSTED_LIMITS, LIMIT_WARNING_RATIO } from '../limits.js'
 import { CONTENT_IMAGES_DIR } from '../remark-relative-images.js'
 import { scanMdxContent } from '../security.js'
 import { postPathWithoutBase } from '../sitemap.js'
 import { analyzeMdx, MDX_COMPONENT_NAMES, type MdxReference } from './mdx.js'
+
+/** Covers between 16:10 and 2.2:1 fit the 1.91:1 list and share-card frames closely enough. */
+const COVER_MIN_RATIO = 1.6
+const COVER_MAX_RATIO = 2.2
 
 /**
  * `citepo check`: everything that can be verified without building the site.
@@ -235,10 +239,14 @@ async function checkPost(input: CheckPostInput): Promise<PostRecord | undefined>
   const mdxDir = path.dirname(absolutePath)
   const images = [...analysis.images]
   // Read the raw values, so images are checked even when other fields are invalid
+  let coverRef: (typeof images)[number] | undefined
   for (const key of ['coverImage', 'ogImage'] as const) {
     const value = parsed.frontmatter[key]
-    if (typeof value === 'string' && value)
-      images.push({ url: value, line: frontmatterLine(raw, key) })
+    if (typeof value === 'string' && value) {
+      const ref = { url: value, line: frontmatterLine(raw, key) }
+      if (key === 'coverImage') coverRef = ref
+      images.push(ref)
+    }
   }
   for (const image of images) {
     const target = resolveSourceImage(image.url, mdxDir, assetDir, config.basePath)
@@ -283,6 +291,19 @@ async function checkPost(input: CheckPostInput): Promise<PostRecord | undefined>
     const size = (await stat(target)).size
     if (await canShrinkSourceImage(target, size))
       largeImages.set(toPosix(path.relative(projectDir, target)), size)
+    if (image === coverRef) {
+      const ratio = await imageAspectRatio(target)
+      if (ratio && (ratio < COVER_MIN_RATIO || ratio > COVER_MAX_RATIO)) {
+        issues.push({
+          rule: 'cover_aspect',
+          severity: 'warning',
+          message: `coverImage is ${ratio.toFixed(2)}:1; post lists and share cards use 1.91:1 (1200x630)`,
+          file,
+          line: image.line,
+          hint: 'Lists show the whole cover with blurred edges, and share cards crop it. Use a 1200x630 image, or set ogImage separately.',
+        })
+      }
+    }
   }
 
   const id = fm?.slug || toEntryId(relative)

@@ -38,7 +38,7 @@ The post starts here.
 | `date`        | yes      | `YYYY-MM-DD`           | Publish date; posts are sorted by it                                 |
 | `tags`        | no       | list of text           | Tag pages and keywords; reuse existing spellings (`citepo tag list`) |
 | `authors`     | no       | list of text           | Shown on the post and in structured data                             |
-| `coverImage`  | no       | image path             | Image at the top of the post and in post lists                       |
+| `coverImage`  | no       | image path             | Image at the top of the post and in post lists; 1200x630 works best  |
 | `draft`       | no       | `true` / `false`       | Drafts are never published                                           |
 | `updated`     | no       | `YYYY-MM-DD`           | Last significant update; sent to search engines as the modified date |
 | `noindex`     | no       | `true` / `false`       | Keep it out of search results and the sitemap (still in lists, RSS)  |
@@ -55,6 +55,10 @@ Quote titles and descriptions that contain `:` or start with a special character
 
 `citepo image add <file> --post <slug>` copies an image to the right place, compresses it
 and prints the Markdown to paste. Always write alt text: `![What the image shows](/images/...)`.
+
+Make the cover 1200x630, the size of share cards. Post lists show the whole cover in that
+frame, and share cards on social sites crop other ratios. `citepo check` warns when a cover is
+much taller or wider.
 
 ## Links
 

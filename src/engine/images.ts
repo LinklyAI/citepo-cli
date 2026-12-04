@@ -198,6 +198,18 @@ export async function encodeAsWebp(input: Buffer, ext: string): Promise<Buffer |
 }
 
 /** Whether `citepo image optimize` would shrink this source image (reads only the header). */
+/** Width divided by height as displayed (EXIF rotation applied); undefined if unreadable. */
+export async function imageAspectRatio(filePath: string): Promise<number | undefined> {
+  try {
+    const meta = await sharp(filePath).metadata()
+    if (!meta.width || !meta.height) return undefined
+    const rotated = (meta.orientation ?? 1) >= 5
+    return rotated ? meta.height / meta.width : meta.width / meta.height
+  } catch {
+    return undefined
+  }
+}
+
 export async function canShrinkSourceImage(filePath: string, bytes: number): Promise<boolean> {
   if (!isOptimizableImage(filePath) || bytes < SOURCE_MIN_BYTES) return false
   try {
