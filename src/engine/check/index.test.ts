@@ -1,6 +1,7 @@
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import sharp from 'sharp'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { frontmatterLine, resolveSourceImage, runCheck, type CheckReport } from './index.js'
 
@@ -123,7 +124,7 @@ describe('runCheck', () => {
 
 describe('runCheck image and link edge cases', () => {
   let dir: string
-  const write = async (file: string, content: string) => {
+  const write = async (file: string, content: string | Buffer) => {
     await mkdir(path.dirname(path.join(dir, file)), { recursive: true })
     await writeFile(path.join(dir, file), content)
   }
@@ -156,6 +157,27 @@ describe('runCheck image and link edge cases', () => {
     expect(report.issues.map((i) => `${i.rule}:${i.line}`)).toEqual(
       expect.arrayContaining(['relative_img_src:7', 'missing_image:9', 'image_outside_project:11']),
     )
+  })
+
+  it('warns when the cover is far from the share-card ratio', async () => {
+    const png = (width: number, height: number) =>
+      sharp({ create: { width, height, channels: 3, background: '#888' } })
+        .png()
+        .toBuffer()
+    await write('asset/images/wide.png', await png(1280, 640))
+    await write('asset/images/square.png', await png(600, 600))
+    await write(
+      'content/a.mdx',
+      post('title: A\ndescription: x\ndate: 2026-01-01\ncoverImage: /images/wide.png'),
+    )
+    await write(
+      'content/b.mdx',
+      post('title: B\ndescription: x\ndate: 2026-01-01\ncoverImage: /images/square.png'),
+    )
+    const report = await runCheck(dir)
+    expect(report.issues.map((i) => `${i.severity}:${i.rule}:${i.file}:${i.line}`)).toEqual([
+      'warning:cover_aspect:content/b.mdx:5',
+    ])
   })
 
   it('reports a single prefixed link as broken, not as a base path', async () => {

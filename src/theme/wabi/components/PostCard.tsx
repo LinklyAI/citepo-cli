@@ -35,11 +35,19 @@ export default function PostCard({
       <article className="flex flex-col sm:flex-row gap-4 sm:gap-6 p-4 rounded-lg border border-transparent hover:border-border/50 hover:bg-muted/30 transition-colors duration-200">
         {coverImage && (
           <div className="sm:w-48 sm:flex-shrink-0">
-            <div className="relative aspect-video sm:aspect-[4/3] rounded-md overflow-hidden bg-muted border">
+            {/* Share-card ratio (1200x630). The whole cover is shown so titles on it are never
+                cut off; a blurred copy fills any space left by covers of another ratio. */}
+            <div className="relative aspect-[1200/630] rounded-md overflow-hidden bg-muted border">
+              <img
+                src={coverImage}
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 object-cover w-full h-full scale-110 blur-xl opacity-60"
+              />
               <img
                 src={coverImage}
                 alt={title}
-                className="object-cover w-full h-full group-hover:scale-[1.02] transition-transform duration-200"
+                className="relative object-contain w-full h-full group-hover:scale-[1.02] transition-transform duration-200"
               />
             </div>
           </div>
