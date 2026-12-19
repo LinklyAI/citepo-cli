@@ -1,6 +1,6 @@
 {
   "name": "citepo",
-  "version": "0.2.5",
+  "version": "0.3.0",
   "description": "A lightweight CLI for creating, previewing, and building blogs",
   "type": "module",
   "bin": {
