@@ -40,6 +40,33 @@ the `$schema` URL.
 | `llmsText`        | `true`   | Generate `llms.txt` and `llms-full.txt` for AI readers                              |
 | `skillMd`         | `true`   | Generate `skill.md`, a guide for AI agents reading the blog                         |
 | `postsPerPage`    | `10`     | Posts per list page                                                                 |
+| `integrations`    |          | Analytics and support widgets by provider ID, see below                             |
+
+## Integrations
+
+Give the ID for each provider; CitePo adds the official install snippet to every page of the
+built site. Several providers can be on at once. Nothing loads in `citepo dev`. Custom scripts
+are not supported.
+
+```json
+"integrations": {
+  "ga4": { "measurementId": "G-XXXXXXXXXX" },
+  "posthog": { "apiKey": "phc_xxx", "apiHost": "https://eu.i.posthog.com", "sessionRecording": false },
+  "plausible": { "scriptId": "pa-xxxxxxxxxxxxxxxxxxxxx" },
+  "umami": { "websiteId": "94db1cb1-74f4-4a40-ad6c-962362670409" },
+  "intercom": { "appId": "abc123", "region": "eu" }
+}
+```
+
+| Provider    | Fields                                                                                                           |
+| ----------- | ---------------------------------------------------------------------------------------------------------------- |
+| `ga4`       | `measurementId` (`G-...`)                                                                                        |
+| `posthog`   | `apiKey` (`phc_...`); `apiHost` (default `https://us.i.posthog.com`); `sessionRecording` (default `true`)        |
+| `plausible` | `scriptId` (`pa-...`, from the site's installation settings); `server` for self-hosted, e.g. `stats.example.com` |
+| `umami`     | `websiteId`; `scriptUrl` for self-hosted (default `https://cloud.umami.is/script.js`)                            |
+| `intercom`  | `appId` (workspace ID); `region`: `us` (default), `eu` or `au`                                                   |
+
+To turn a provider off, remove its entry.
 
 Other files at the project root:
 

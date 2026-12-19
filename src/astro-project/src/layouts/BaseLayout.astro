@@ -3,6 +3,7 @@ import '@theme/styles/global.css'
 import '@user-style'
 import blogConfig from 'virtual:blog-config'
 import { buildLayoutMeta } from '../lib/layout-meta.ts'
+import { renderIntegrations } from '../../../engine/integrations.js'
 
 interface Props {
   title?: string
@@ -39,6 +40,10 @@ const basePrefix = blogConfig.basePath === '/' ? '' : blogConfig.basePath
 const favicon = blogConfig.favicon
 
 const siteUrl = blogConfig.siteUrl
+// Integrations only load in built sites, so local previews do not count as visits.
+const integrationTags = import.meta.env.DEV
+  ? { head: '', bodyEnd: '' }
+  : renderIntegrations(blogConfig.integrations)
 const meta = buildLayoutMeta({
   config: blogConfig,
   siteUrl,
@@ -126,8 +131,11 @@ const meta = buildLayoutMeta({
         }
       })()
     </script>
+
+    {integrationTags.head && <Fragment set:html={integrationTags.head} />}
   </head>
   <body>
     <slot />
+    {integrationTags.bodyEnd && <Fragment set:html={integrationTags.bodyEnd} />}
   </body>
 </html>

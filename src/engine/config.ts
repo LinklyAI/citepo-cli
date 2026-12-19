@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { LANGUAGE_CODES } from './languages.js'
+import { IntegrationsSchema } from './integrations.js'
 
 /** Supported language codes */
 const LanguageCode = z.enum(LANGUAGE_CODES)
@@ -92,6 +93,8 @@ export const BlogConfigSchema = z.object({
   llmsText: z.boolean().default(true),
   skillMd: z.boolean().default(true),
   postsPerPage: z.number().int().positive().default(10),
+  /** Analytics and support widgets, keyed by provider. Only IDs are accepted. */
+  integrations: IntegrationsSchema.optional(),
 })
 
 export type BlogConfig = z.infer<typeof BlogConfigSchema>
